@@ -1,8 +1,8 @@
 module github.com/criteo/command-launcher
 
-go 1.23.0
+go 1.27.0
 
-toolchain go1.24.7
+toolchain go1.27.4
 
 require (
 	github.com/cavaliergopher/grab/v3 v3.0.1
