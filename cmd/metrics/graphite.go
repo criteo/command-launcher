@@ -1,11 +1,11 @@
 package metrics
 
 import (
+	"errors"
 	"fmt"
+	"net"
 	"strconv"
 	"time"
-
-	"github.com/marpaia/graphite-golang"
 )
 
 const (
@@ -14,6 +14,7 @@ const (
 
 type graphiteMetrics struct {
 	graphiteHost   string
+	port           int
 	PkgName        string
 	CmdName        string
 	SubCmdName     string
@@ -24,6 +25,7 @@ type graphiteMetrics struct {
 func NewGraphiteMetricsCollector(host string) Metrics {
 	return &graphiteMetrics{
 		graphiteHost: host,
+		port:         graphitePort,
 	}
 }
 
@@ -41,27 +43,42 @@ func (metrics *graphiteMetrics) Collect(uid uint8, repo, pkg, group, name string
 	return nil
 }
 
+// Send writes the metrics in the Graphite plaintext format
+// ("<path> <value> <timestamp>\n"), one UDP datagram per metric.
 func (metrics *graphiteMetrics) Send(cmdExitCode int, cmdError error) error {
 	duration := time.Now().UnixNano() - metrics.StartTimestamp.UnixNano()
-	graphiteClient, err := graphite.GraphiteFactory("udp", metrics.graphiteHost, graphitePort, metrics.prefix())
+	// Same address format as graphite-golang, so a host written as "[::1]" keeps working.
+	addr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", metrics.graphiteHost, metrics.port))
 	if err != nil {
 		return fmt.Errorf("cannot create the graphite client: %v", err)
 	}
-
-	graphiteMetrics := []graphite.Metric{
-		graphite.NewMetric("duration", strconv.FormatInt(duration, 10), metrics.StartTimestamp.Unix()),
-		graphite.NewMetric("count", "1", metrics.StartTimestamp.Unix()),
+	conn, err := net.DialUDP("udp", nil, addr)
+	if err != nil {
+		return fmt.Errorf("cannot create the graphite client: %v", err)
 	}
+	defer conn.Close()
 
+	result := "ok"
 	if cmdError != nil || cmdExitCode != 0 {
-		graphiteMetrics = append(graphiteMetrics, graphite.NewMetric("ko", "1", metrics.StartTimestamp.Unix()))
-	} else {
-		graphiteMetrics = append(graphiteMetrics, graphite.NewMetric("ok", "1", metrics.StartTimestamp.Unix()))
+		result = "ko"
 	}
 
-	err = graphiteClient.SendMetrics(graphiteMetrics)
+	lines := []struct{ name, value string }{
+		{"duration", strconv.FormatInt(duration, 10)},
+		{"count", "1"},
+		{result, "1"},
+	}
 
-	return err
+	prefix := metrics.prefix()
+	timestamp := metrics.StartTimestamp.Unix()
+	var errs []error
+	for _, line := range lines {
+		if _, err := fmt.Fprintf(conn, "%s.%s %s %d\n", prefix, line.name, line.value, timestamp); err != nil {
+			errs = append(errs, err)
+		}
+	}
+
+	return errors.Join(errs...)
 }
 
 func (metrics *graphiteMetrics) prefix() string {
