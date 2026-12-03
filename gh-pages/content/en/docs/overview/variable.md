@@ -23,14 +23,14 @@ The two most common use cases of variables in a Command Launcher's manifest.mf f
 
 ## Available Variables
 
-| Variable Name   | Variable Description                                                   |
-|-----------------|------------------------------------------------------------------------|
-| PackageDir      | The absolute path of the package                                       |
-| Root            | Same as the "PackageDir" variable                                      |
-| Cache           | Same as the "PackageDir" variable                                      |
-| Os              | The OS: "windows", "linux", or "darwin"                                |
-| Arch            | The system architecture: "arm64", "amd64"                              |
-| Binary          | The binary file name of the Command Launcher                           |
+| Variable Name   | Variable Description                                                             |
+|-----------------|----------------------------------------------------------------------------------|
+| PackageDir      | The absolute path of the package                                                 |
+| Root            | Same as the "PackageDir" variable                                                |
+| Cache           | Same as the "PackageDir" variable                                                |
+| Os              | The OS: "windows", "linux", or "darwin"                                          |
+| Arch            | The system architecture: "arm64", "amd64"                                        |
+| Binary          | The binary file name of the Command Launcher                                     |
 | Extension       | The system-aware binary extension, "" for linux and macos, ".exe" for windows    |
 | ScriptExtension | The system-aware script extension, ".sh" for linux and macos, ".bat" for windows |
 
