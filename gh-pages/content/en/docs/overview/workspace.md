@@ -145,7 +145,7 @@ Each path listed in the packages file must point to a directory that contains a 
 ## Configuration reference
 
 | Config key | Type | Default | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `ENABLE_WORKSPACE_PACKAGES` | bool | `false` | Enable or disable workspace package discovery |
 | `USER_CONSENT_LIFE` | duration | `720h` (30 days) | How long workspace consent is remembered before re-prompting |
 
@@ -225,7 +225,7 @@ Hello from workspace!
 ## Workspace packages vs. dropin packages
 
 | | Workspace packages | Dropin packages |
-|---|---|---|
+| --- | --- | --- |
 | **Scope** | Per-project (based on working directory) | Global (available everywhere) |
 | **Discovery** | Automatic via `.cdt-packages` file | Manual placement in dropin folder |
 | **Version control** | Designed to be checked into git | Typically per-machine |
