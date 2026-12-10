@@ -1,3 +1,18 @@
+1.18.0:
+  version: 1.18.0
+  releaseNotes: |
+    # ✨ New Features
+      * On Windows and macOS, when `SSL_CERT_FILE` or `SSL_CERT_DIR` is set, cdt now trusts only that certificate bundle, as it already did on Linux, instead of the system certificate store. HTTPS servers that still use SHA-1 signatures with TLS 1.2 or RSA keys shorter than 1024 bits are now rejected. Tip: if cdt starts failing with certificate errors, unset these variables or point them to a bundle that includes your company certificates.
+    # 🐛 Bug Fixes
+      * Fix an occasional crash on Windows ("invalid memory address or nil pointer dereference") when reading the saved username.
+      * Fix garbled log lines when the automatic update check fails with an error containing a `%`.
+    # ⬆️ Dependencies
+      * Build with Go 1.27.4 and upgrade all Go modules, including cobra to v1.10.2. This fixes all known vulnerabilities reported in the release binaries.
+    # 📝 Documentation Updates
+      * Building cdt from source now requires Go 1.27 or later.
+  startPartition: 0
+  endPartition: 9
+
 1.17.0:
   version: 1.17.0
   releaseNotes: |
